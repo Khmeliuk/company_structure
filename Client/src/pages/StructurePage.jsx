@@ -3,9 +3,11 @@ import DepartmentCard from "../components/DepartmentCard";
 import { useStructureMutation } from "../hooks/reactMutation";
 import { saveStructure } from "../services/axiosAPI";
 import { useGetCurrentUser, useGetStructure } from "../hooks/reactQuery";
+import { useQueryClient } from "@tanstack/react-query";
 import Button from "@mui/material/Button";
 
 const StructurePage = () => {
+  const queryClient = useQueryClient();
   const [isUpdate, setIsUpdate] = useState(false);
   const changeStructure = useStructureMutation(saveStructure);
 
@@ -14,69 +16,27 @@ const StructurePage = () => {
 
   const structure = structureData?.data;
 
-  // 1. Початковий стан
-  const [companyStructure, setCompanyStructure] = useState(structure || null);
-  const [newDept, setNewDept] = useState(null);
+  // Локальна чернетка структури
+  const [companyStructure, setCompanyStructure] = useState(null);
 
-  console.log("====================================");
-  console.log(companyStructure, "com;kljsaflkxajdl;akjd;lkaj");
-  console.log("====================================");
-
-  // 2. Синхронізуємо локальний стан з даними React Query після завантаження
+  // Синхронізуємо локальний стан з даними з сервера лише якщо не було локальних правок
   useEffect(() => {
+    console.log("useeefect");
+
     if (structure && !isUpdate) {
       setCompanyStructure(structure);
     }
   }, [structure, isUpdate]);
 
-  const handleSaveStructure = () => {
-    if (!currentUser || !currentUser.data) {
-      console.error("Current user data is not available.");
-      return;
-    }
-
-    const updatedBy = {
-      userId: currentUser.data.userId,
-      name: currentUser.data.name,
-      lastName: currentUser.data.lastName,
-      userEmail: currentUser.data.email,
-    };
-
-    const changeReason = "Оновлення структури";
-    const payload = { data: companyStructure, updatedBy, changeReason };
-
-    changeStructure.mutate(payload, {
-      onSuccess: (response) => {
-        console.log("Structure saved successfully:", response);
-        setIsUpdate(false);
-      },
-      onError: (error) => {
-        console.error("Error saving structure:", error);
-      },
-    });
-  };
-
-  // Рекурсивна функція для оновлення вузла
+  // Рекурсивне оновлення потрібного вузла (використовуємо _id)
   const updateTree = (node, targetId, callback) => {
-    console.log("====================================");
-    console.log(targetId, "targetId");
-    console.log("====================================");
     if (!node) return null;
-    if (node.id === targetId) {
+
+    if (node._id === targetId) {
       return callback(node);
     }
-    if (node.subDepartments) {
-      console.log("====================================");
-      console.log(
-        {
-          ...node,
-          subDepartments: node.subDepartments.map((sub) =>
-            updateTree(sub, targetId, callback),
-          ),
-        },
-        "updateTree",
-      );
-      console.log("====================================");
+
+    if (node.subDepartments && node.subDepartments.length > 0) {
       return {
         ...node,
         subDepartments: node.subDepartments.map((sub) =>
@@ -88,11 +48,23 @@ const StructurePage = () => {
     return node;
   };
 
-  const handleUpdateDept = (deptId, updatedFields) => {
-    console.log("====================================");
-    console.log(deptId, updatedFields, "handleUpdateDept");
-    console.log("====================================");
+  // Рекурсивне видалення вузла з дерева
+  const removeFromTree = (node, targetId) => {
+    if (!node) return null;
 
+    if (node.subDepartments && node.subDepartments.length > 0) {
+      return {
+        ...node,
+        subDepartments: node.subDepartments
+          .filter((sub) => sub._id !== targetId)
+          .map((sub) => removeFromTree(sub, targetId)),
+      };
+    }
+
+    return node;
+  };
+
+  const handleUpdateDept = (deptId, updatedFields) => {
     setCompanyStructure((prev) =>
       updateTree(prev, deptId, (node) => ({ ...node, ...updatedFields })),
     );
@@ -100,53 +72,39 @@ const StructurePage = () => {
   };
 
   const handleDeleteDept = (deptId) => {
-    const removeFromTree = (node) => {
-      if (!node || !node.subDepartments) return node;
-      return {
-        ...node,
-        subDepartments: node.subDepartments
-          .filter((sub) => sub.id !== deptId)
-          .map(removeFromTree),
-      };
-    };
-
-    // Якщо намагаємося видалити самий перший (кореневий) відділ
-    if (companyStructure?.id === deptId) {
+    console.log("====================================");
+    console.log(deptId, "Deleting department");
+    console.log("====================================");
+    // Якщо видаляємо кореневий відділ
+    if (companyStructure?._id === deptId) {
       setCompanyStructure(null);
       setIsUpdate(true);
       return;
     }
 
-    setCompanyStructure((prev) => removeFromTree(prev));
+    setCompanyStructure((prev) => removeFromTree(prev, deptId));
     setIsUpdate(true);
   };
 
   const handleAddSubDept = (parentId) => {
     const newDept = {
-      _id: `dept-${Date.now()}`,
+      // _id: `dept-${Date.now()}`,
       name: "Новий підрозділ",
       manager: null,
       staff: [],
       subDepartments: [],
     };
 
-    // Створення найпершого кореневого відділу (якщо структура порожня)
+    // Створення кореневого відділу, якщо структура порожня
     if (!parentId || !companyStructure || !companyStructure._id) {
       setCompanyStructure(newDept);
+      // handleSaveStructure(); // Зберігаємо одразу після створення кореневого відділу
       setIsUpdate(true);
       return;
     }
     console.log("====================================");
-    console.log("handleAddSubDept");
+    console.log(parentId, "companyStructure before adding sub-department");
     console.log("====================================");
-    setNewDept();
-    setCompanyStructure((prev) =>
-      updateTree(prev, parentId, (node) => ({
-        ...node,
-        subDepartments: [...(node.subDepartments || []), newDept],
-      })),
-    );
-
     setCompanyStructure((prev) =>
       updateTree(prev, parentId, (node) => ({
         ...node,
@@ -156,20 +114,55 @@ const StructurePage = () => {
     setIsUpdate(true);
   };
 
-  if (isLoading)
+  const handleSaveStructure = () => {
+    if (!currentUser?.data) {
+      console.error("Current user data is not available.");
+      return;
+    }
+
+    const updatedBy = {
+      userId: currentUser.data.userId,
+      name: currentUser.data.name,
+      lastName: currentUser.data.lastName,
+      userEmail: currentUser.data.email,
+    };
+
+    const payload = {
+      data: companyStructure || {},
+      updatedBy,
+      changeReason: "Оновлення структури",
+    };
+
+    console.log("====================================");
+    console.log(payload, "Payload for saving structure");
+    console.log("====================================");
+
+    changeStructure.mutate(payload, {
+      onSuccess: (response) => {
+        console.log("Structure saved successfully:", response);
+        setIsUpdate(false);
+        // Оновлюємо кеш React Query, щоб синхронізувати серверні дані
+        queryClient.invalidateQueries(["structure"]);
+      },
+      onError: (error) => {
+        console.error("Error saving structure:", error);
+      },
+    });
+  };
+
+  if (isLoading) {
     return <div className="p-10 text-center">Завантаження структури...</div>;
+  }
 
   return (
     <>
       <div className="relative pb-60 flex justify-center py-20 px-10 overflow-auto">
-        {
-          <DepartmentCard
-            dept={companyStructure}
-            onUpdateDept={handleUpdateDept}
-            onDeleteDept={handleDeleteDept}
-            onAddSubDept={handleAddSubDept}
-          />
-        }
+        <DepartmentCard
+          dept={companyStructure}
+          onUpdateDept={handleUpdateDept}
+          onDeleteDept={handleDeleteDept}
+          onAddSubDept={handleAddSubDept}
+        />
       </div>
 
       <Button

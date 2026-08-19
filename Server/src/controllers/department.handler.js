@@ -4,10 +4,6 @@ import { Department } from "../models/structureCompany.js";
 export async function saveStructureHandler(request, reply) {
   const { data, updatedBy, changeReason } = request.body;
 
-  console.log("====================================");
-  console.log(data, "data ");
-  console.log("====================================");
-
   // 1. Отримуємо поточний стан до оновлення
   const currentStructure = await Department.findOne();
 
@@ -33,12 +29,13 @@ export async function saveStructureHandler(request, reply) {
   }
 
   // 4. Оновлюємо основну структуру
-  const updated = await Department.findOneAndUpdate({}, data, {
-    new: true,
+  const updated = await Department.findOneAndReplace({}, data, {
+    returnDocument: "after", // Аналог new: true для findOneAndReplace
     upsert: true,
-    setDefaultsOnInsert: true,
   });
-
+  console.log("====================================");
+  console.log(updated, "Updated structure after save");
+  console.log("====================================");
   return reply.send({
     success: true,
     data: updated,
@@ -55,8 +52,11 @@ export async function getHistoryHandler(request, reply) {
 }
 
 export async function getStructureHandler(request, reply) {
+  // await Department.deleteMany({});
   const structure = await Department.findOne();
-
+  console.log("====================================");
+  console.log(structure, "asdasdas");
+  console.log("====================================");
   if (!structure) {
     return reply.status(404).send({ error: "Structure not found" });
   }

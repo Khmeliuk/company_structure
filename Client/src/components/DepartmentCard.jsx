@@ -13,13 +13,12 @@ const DepartmentCard = ({ dept, onUpdateDept, onDeleteDept, onAddSubDept }) => {
   const [modalType, setModalType] = useState(null);
   const [editingEmployee, setEditingEmployee] = useState(null);
   const [isExpanded, setIsExpanded] = useState(true);
-  console.log("====================================");
-  console.log(dept, "DepartmentCard");
-  console.log("====================================");
-  // -------------------------------------------------------------
+
+  console.log(dept?._id, "Department data");
+
   // 1. ЗАХИСТ ТА СТВОРЕННЯ ПЕРШОГО ВІДДІЛУ (якщо dept порожній)
   // -------------------------------------------------------------
-  if (!dept || !dept._id) {
+  if (!dept) {
     return (
       <div className="relative flex flex-col items-center my-10">
         <div className="w-[360px] bg-white border-2 border-dashed border-[#0054a6]/40 rounded-[2rem] p-8 shadow-sm flex flex-col items-center text-center gap-4 hover:border-[#0054a6] transition-all">
@@ -57,12 +56,12 @@ const DepartmentCard = ({ dept, onUpdateDept, onDeleteDept, onAddSubDept }) => {
 
   const handleSaveEmployee = (data) => {
     if (modalType === "manager") {
-      onUpdateDept(dept.id, { manager: data });
+      onUpdateDept(dept._id, { manager: data });
     } else if (modalType === "staff_add") {
-      onUpdateDept(dept.id, { staff: [...(dept.staff || []), data] });
+      onUpdateDept(dept._id, { staff: [...(dept.staff || []), data] });
     } else if (modalType === "staff_edit") {
-      onUpdateDept(dept.id, {
-        staff: (dept.staff || []).map((s) => (s.id === data.id ? data : s)),
+      onUpdateDept(dept._id, {
+        staff: (dept.staff || []).map((s) => (s._id === data._id ? data : s)),
       });
     }
     setModalType(null);
@@ -70,8 +69,8 @@ const DepartmentCard = ({ dept, onUpdateDept, onDeleteDept, onAddSubDept }) => {
   };
 
   const removeStaff = (id) => {
-    onUpdateDept(dept.id, {
-      staff: (dept.staff || []).filter((s) => s.id !== id),
+    onUpdateDept(dept._id, {
+      staff: (dept.staff || []).filter((s) => s._id !== id),
     });
   };
 
@@ -86,11 +85,11 @@ const DepartmentCard = ({ dept, onUpdateDept, onDeleteDept, onAddSubDept }) => {
               type="text"
               className="bg-transparent font-black text-slate-800 text-sm uppercase italic outline-none focus:border-b border-[#ffed00] w-full"
               value={dept.name || ""}
-              onChange={(e) => onUpdateDept(dept.id, { name: e.target.value })}
+              onChange={(e) => onUpdateDept(dept._id, { name: e.target.value })}
             />
           </div>
           <button
-            onClick={() => onDeleteDept(dept.id)}
+            onClick={() => onDeleteDept(dept._id)}
             className="p-2 text-slate-300 hover:text-red-500 bg-white rounded-full shadow-sm transition-all"
           >
             <Trash2 size={16} />
@@ -161,7 +160,7 @@ const DepartmentCard = ({ dept, onUpdateDept, onDeleteDept, onAddSubDept }) => {
             {dept.staff && dept.staff.length > 0 ? (
               dept.staff.map((emp) => (
                 <div
-                  key={emp.id}
+                  key={emp._id}
                   className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-100 group hover:border-[#0054a6] transition-all"
                 >
                   <div
@@ -188,7 +187,7 @@ const DepartmentCard = ({ dept, onUpdateDept, onDeleteDept, onAddSubDept }) => {
                     </div>
                   </div>
                   <button
-                    onClick={() => removeStaff(emp.id)}
+                    onClick={() => removeStaff(emp._id)}
                     className="p-2 text-slate-200 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
                   >
                     <Trash2 size={14} />
@@ -249,7 +248,7 @@ const DepartmentCard = ({ dept, onUpdateDept, onDeleteDept, onAddSubDept }) => {
         <div className="relative pt-24 flex gap-20">
           <div className="absolute top-0 left-1/2 w-1 h-12 bg-[#0054a6]/20"></div>
           {dept.subDepartments.map((subDept, index) => (
-            <div key={subDept.id || index} className="relative">
+            <div key={subDept._id || index} className="relative">
               {dept.subDepartments.length > 1 && (
                 <div
                   className={`absolute top-[-48px] h-1 bg-[#0054a6]/20 

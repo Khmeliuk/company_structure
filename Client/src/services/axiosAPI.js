@@ -47,9 +47,6 @@ export const logout = async () => {
 
 export const refresh = async () => {
   try {
-    console.log("====================================");
-    console.log("ASDAsASAsaS");
-    console.log("====================================");
     const response = await axiosInstance.get("/auth/check");
     return response;
   } catch (error) {
@@ -70,9 +67,6 @@ export const getStructure = async () => {
 
 export const saveStructure = async (structureData) => {
   try {
-    console.log("====================================");
-    console.log(structureData, "structureData");
-    console.log("====================================");
     const response = await axiosInstance.put(
       "/departments/structure",
       structureData,
