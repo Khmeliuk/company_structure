@@ -14,7 +14,6 @@ const axiosInstance = axios.create({
 
 export const login = async (formData) => {
   try {
-    console.log(formData, "user");
     const user = await axiosInstance.post("/auth/login", formData);
 
     return user;

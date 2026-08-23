@@ -5,6 +5,7 @@ import { saveStructure } from "../services/axiosAPI";
 import { useGetCurrentUser, useGetStructure } from "../hooks/reactQuery";
 import { useQueryClient } from "@tanstack/react-query";
 import Button from "@mui/material/Button";
+import { ObjectId } from "bson";
 
 const StructurePage = () => {
   const queryClient = useQueryClient();
@@ -14,6 +15,10 @@ const StructurePage = () => {
   const { data: currentUser } = useGetCurrentUser();
   const { data: structureData, isLoading } = useGetStructure();
 
+  console.log("====================================");
+  console.log(currentUser, "currentUser");
+  console.log("====================================");
+
   const structure = structureData?.data;
 
   // Локальна чернетка структури
@@ -21,8 +26,6 @@ const StructurePage = () => {
 
   // Синхронізуємо локальний стан з даними з сервера лише якщо не було локальних правок
   useEffect(() => {
-    console.log("useeefect");
-
     if (structure && !isUpdate) {
       setCompanyStructure(structure);
     }
@@ -72,9 +75,6 @@ const StructurePage = () => {
   };
 
   const handleDeleteDept = (deptId) => {
-    console.log("====================================");
-    console.log(deptId, "Deleting department");
-    console.log("====================================");
     // Якщо видаляємо кореневий відділ
     if (companyStructure?._id === deptId) {
       setCompanyStructure(null);
@@ -88,29 +88,31 @@ const StructurePage = () => {
 
   const handleAddSubDept = (parentId) => {
     const newDept = {
-      // _id: `dept-${Date.now()}`,
+      _id: new ObjectId().toString(),
       name: "Новий підрозділ",
       manager: null,
       staff: [],
       subDepartments: [],
     };
 
-    // Створення кореневого відділу, якщо структура порожня
-    if (!parentId || !companyStructure || !companyStructure._id) {
+    // 1. Якщо структура взагалі порожня — створюємо перший кореневий відділ
+    if (!companyStructure) {
       setCompanyStructure(newDept);
-      // handleSaveStructure(); // Зберігаємо одразу після створення кореневого відділу
       setIsUpdate(true);
       return;
     }
-    console.log("====================================");
-    console.log(parentId, "companyStructure before adding sub-department");
-    console.log("====================================");
+
+    // 2. Якщо parentId не передано (наприклад, для кореня), але корінь вже є — беремо _id кореня
+    const targetParentId = parentId || companyStructure._id;
+
+    // 3. Додаємо суб-відділ у дерево
     setCompanyStructure((prev) =>
-      updateTree(prev, parentId, (node) => ({
+      updateTree(prev, targetParentId, (node) => ({
         ...node,
         subDepartments: [...(node.subDepartments || []), newDept],
       })),
     );
+
     setIsUpdate(true);
   };
 
@@ -121,7 +123,7 @@ const StructurePage = () => {
     }
 
     const updatedBy = {
-      userId: currentUser.data.userId,
+      userId: currentUser.data._id,
       name: currentUser.data.name,
       lastName: currentUser.data.lastName,
       userEmail: currentUser.data.email,
@@ -132,10 +134,6 @@ const StructurePage = () => {
       updatedBy,
       changeReason: "Оновлення структури",
     };
-
-    console.log("====================================");
-    console.log(payload, "Payload for saving structure");
-    console.log("====================================");
 
     changeStructure.mutate(payload, {
       onSuccess: (response) => {

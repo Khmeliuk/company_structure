@@ -14,11 +14,12 @@ if (process.env.NODE_ENV === "production") {
 
 export const loginHandler = async function (req, reply) {
   try {
-
- const user = await User.findOne({ email: req.body.email }).select('+password');
-    console.log('====================================');
+    const user = await User.findOne({ email: req.body.email }).select(
+      "+password",
+    );
+    console.log("====================================");
     console.log(user);
-    console.log('====================================');
+    console.log("====================================");
 
     if (!user) {
       return reply.code(401).send("invalid login or password");
@@ -32,10 +33,13 @@ export const loginHandler = async function (req, reply) {
 
     const token = req.server.jwt.sign({
       userId: user._id,
-      name: user.name,  
+      name: user.name,
       lastName: user.lastName,
       email: user.email,
     });
+
+    const replyData = user.toObject();
+    delete replyData.password;
 
     return reply
       .code(201)
@@ -46,7 +50,7 @@ export const loginHandler = async function (req, reply) {
         maxAge: 3600, // 1 година
         path: "/",
       })
-      .send(user);
+      .send(replyData);
   } catch (error) {
     return reply.status(400).send(error.message);
   }
@@ -134,9 +138,13 @@ export const registrationHandler = async function (req, reply) {
 
 export const refreshHandler = async function (req, reply) {
   try {
-    const user = await req.jwtVerify();
-    reply.status(200).send(user);
+    const decodedToken = await req.jwtVerify();
+    const user = await User.findById(decodedToken.userId);
+    if (!user) {
+      return reply.code(404).send({ error: "User not found" });
+    }
+    return reply.status(200).send(user);
   } catch (err) {
-    reply.code(401).send({ error: "Unauthorized" });
+    return reply.code(401).send({ error: "Unauthorized" });
   }
 };

@@ -33,9 +33,6 @@ export async function saveStructureHandler(request, reply) {
     returnDocument: "after", // Аналог new: true для findOneAndReplace
     upsert: true,
   });
-  console.log("====================================");
-  console.log(updated, "Updated structure after save");
-  console.log("====================================");
   return reply.send({
     success: true,
     data: updated,
@@ -54,9 +51,6 @@ export async function getHistoryHandler(request, reply) {
 export async function getStructureHandler(request, reply) {
   // await Department.deleteMany({});
   const structure = await Department.findOne();
-  console.log("====================================");
-  console.log(structure, "asdasdas");
-  console.log("====================================");
   if (!structure) {
     return reply.status(404).send({ error: "Structure not found" });
   }
