@@ -1,8 +1,7 @@
 import axios from "axios";
 
-// const BASE_URL = import.meta.env.VITE_API_URL;
-const BASE_URL = "http://localhost:5051/api/v1/";
-// const API_URL = "http://127.0.0.1:6061/api/v1";
+const BASE_URL = import.meta.env.VITE_API_URL;
+// const BASE_URL = "http://localhost:5051/api/v1/";
 
 const axiosInstance = axios.create({
   baseURL: BASE_URL,
