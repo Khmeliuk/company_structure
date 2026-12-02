@@ -3,6 +3,9 @@ import { Department } from "../models/structureCompany.js";
 
 export async function saveStructureHandler(request, reply) {
   const { data, updatedBy, changeReason } = request.body;
+  console.log("====================================");
+  console.log("Saving structure update...", data, updatedBy, changeReason);
+  console.log("====================================");
 
   // 1. Отримуємо поточний стан до оновлення
   const currentStructure = await Department.findOne();
