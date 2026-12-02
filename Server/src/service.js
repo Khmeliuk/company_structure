@@ -37,7 +37,7 @@ fastify.register(fastifyCors, {
   origin: (origin, cb) => {
     const allowedOrigins = [
       "http://localhost:5173",
-      "https://k-p-energy.netlify.app",
+      "https://grid-struct-visualizer.netlify.app",
     ];
 
     // Дозволяємо всі origins в dev режимі
