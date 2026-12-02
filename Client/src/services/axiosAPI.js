@@ -1,7 +1,7 @@
 import axios from "axios";
 
-const BASE_URL = import.meta.env.VITE_API_URL;
-// const BASE_URL = "http://localhost:5051/api/v1/";
+// const BASE_URL = import.meta.env.VITE_API_URL;
+const BASE_URL = "http://localhost:5051/api/v1/";
 // const API_URL = "http://127.0.0.1:6061/api/v1";
 
 const axiosInstance = axios.create({
@@ -70,6 +70,16 @@ export const saveStructure = async (structureData) => {
     return response.data;
   } catch (error) {
     console.error("Error saving structure:", error);
+    throw error;
+  }
+};
+
+export const getAllStaff = async () => {
+  try {
+    const response = await axiosInstance.get("/departments/staff");
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching staff:", error);
     throw error;
   }
 };

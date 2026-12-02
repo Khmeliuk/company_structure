@@ -36,7 +36,7 @@ export default function App() {
           <Route path="/Auth" element={<AuthPage />} />
           <Route path="/" element={<ProtectedLayout />}>
             <Route path="/structure" element={<StructurePage />} />
-            <Route path="/employees" element={<EmployeesPage data={data} />} />
+            <Route path="/employees" element={<EmployeesPage />} />
             <Route path="/analytics" element={<AnalyticsPage data={data} />} />
             <Route path="*" element={<StructurePage />} />
           </Route>

@@ -15,10 +15,6 @@ const StructurePage = () => {
   const { data: currentUser } = useGetCurrentUser();
   const { data: structureData, isLoading } = useGetStructure();
 
-  console.log("====================================");
-  console.log(currentUser, "currentUser");
-  console.log("====================================");
-
   const structure = structureData?.data;
 
   // Локальна чернетка структури
