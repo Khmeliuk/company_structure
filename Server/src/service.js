@@ -64,7 +64,7 @@ fastify.register(dbKeepalive, { interval: 5 * 60 * 1000 });
 fastify.register(
   async function apiRoutes(fastify) {
     fastify.register(authorization, { prefix: "/auth" });
-    fastify.register(departments,{prefix:"/departments"})
+    fastify.register(departments, { prefix: "/departments" });
   },
   { prefix: "/api/v1" },
 );

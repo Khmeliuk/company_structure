@@ -1,7 +1,7 @@
 import axios from "axios";
 
-// const BASE_URL = import.meta.env.VITE_API_URL;
-const BASE_URL = "http://localhost:5051/api/v1/";
+const BASE_URL = import.meta.env.VITE_API_URL;
+// const BASE_URL = "http://localhost:5051/api/v1/";
 // const API_URL = "http://127.0.0.1:6061/api/v1";
 
 const axiosInstance = axios.create({
@@ -19,9 +19,6 @@ export const login = async (formData) => {
     return user;
   } catch (error) {
     if (error.response && error.response.data?.message) {
-      console.log("====================================");
-      console.log(error.response.data.message);
-      console.log("====================================");
       throw new Error(error.response.data.message);
     }
     throw new Error("Login failed. Please try again.");
